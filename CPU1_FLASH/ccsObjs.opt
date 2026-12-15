@@ -1,0 +1,13 @@
+"./flash_kernel_ex3_codestartbranch.obj"
+"./device/device.obj"
+"./source/1_user/cm_handler.obj"
+"./source/1_user/main.obj"
+"./source/2_hal/hal_interface.obj"
+"./source/3_hardware/F28E12X/flash_driver.obj"
+"./source/3_hardware/F28E12X/hardware_interface.obj"
+"./source/3_hardware/F28E12X/sci_driver.obj"
+"./source/3_hardware/F28E12X/time_driver.obj"
+"../FAPI_ROM_F28E12x_v5.00.00.lib"
+"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib/ccs/Debug/driverlib.lib"
+"../s2_c2000_bootloader.cmd"
+-llibc.a

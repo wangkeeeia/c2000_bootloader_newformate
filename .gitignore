@@ -1,0 +1,21 @@
+# ========== CCS C2000 ==========
+*.obj
+*.out
+*.map
+*.linkInfo.xml
+*.txt
+*.idx
+CPU1_RAM/
+Debug/
+Release/
+
+# ========== CCS IDE ==========
+.settings/
+.theia/
+.launches/
+.xdchelp/
+config/
+
+# ========== VSCode ==========
+.vscode/
+.DS_Store

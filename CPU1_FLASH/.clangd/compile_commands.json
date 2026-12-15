@@ -1,0 +1,47 @@
+[
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/device/device.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/flash_kernel_ex3_codestartbranch.asm"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/1_user/cm_handler.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/1_user/main.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/2_hal/hal_interface.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/3_hardware/F28E12X/flash_driver.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/3_hardware/F28E12X/hardware_interface.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/3_hardware/F28E12X/sci_driver.c"
+   },
+   {
+      "directory" : "D:/001work/07Bootloader_build/s2_c2000_bootloader/CPU1_FLASH",
+      "command"   : "clang++ -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader\" -I\"D:/001work/07Bootloader_build/s2_c2000_bootloader/device\" -I\"C:/ti/C2000Ware_26_01_00_00/driverlib/f28e12x/driverlib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/boot_rom/f28e12x/rev0/rom_sources/F28E12x_ROM/inc\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/lib\" -I\"C:/ti/C2000Ware_26_01_00_00/libraries/flash_api/f28e12x/include/FlashAPI\" -I\"C:/ti/ccs2020/ccs/tools/compiler/ti-cgt-c2000_22.6.3.LTS/include\" -DCPU1 -D_LAUNCHXL_F28E12X -D_FLASH -xc",
+      "file"      : "D:/001work/07Bootloader_build/s2_c2000_bootloader/source/3_hardware/F28E12X/time_driver.c"
+   }
+]

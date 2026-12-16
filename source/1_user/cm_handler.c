@@ -224,11 +224,11 @@ static void Probe_Erase(void)
 
 //
 // Load_Flash_Page - Write Flash data protocol (strictly follows the CMS32 protocol):
-//   - Host sends 'M' -> MCU replies 'm' -> host sends 2-byte length + N bytes of data
+//   - Host sends 'M' + 2-byte length + N bytes of data (no separate echo first)
 //   - Length = 0 means erase the current page only; the checksum returns 0xFE00
 //   - Length > 0 means program data; the checksum returns the byte-wise sum of
 //     all received data
-//   - Response format: 'm' + 0x00 + 0x02 + checksum_H + checksum_L + ETX
+//   - Response format: 'M' + 0x00 + 0x02 + checksum_H + checksum_L + ETX
 //
 static void Load_Flash_Page(void)
 {
@@ -330,8 +330,8 @@ static void Load_Flash_Page(void)
     /* ----- Restore protection on all sectors (prevent accidental erasure) ----- */
     Flash_Drv_Restore_Sector_Protection();
 
-    /* ----- Response: 'm' + 00 + 02 + checksum_high + checksum_low + ETX ----- */
-    HAL_SCI_PutChar('m');
+    /* ----- Response: 'M' + 00 + 02 + checksum_high + checksum_low + ETX ----- */
+    HAL_SCI_PutChar(COMMAND_LOAD_FLASH);
     HAL_SCI_PutChar(0);
     HAL_SCI_PutChar(2);
     HAL_SCI_PutChar((uint8_t)(ram_checksum >> 8));
@@ -340,10 +340,10 @@ static void Load_Flash_Page(void)
 }
 
 //
-// CMD_JumpToApp - Release the bootloader resources and start the application.
-//   The host sends COMMAND_NACK (0x01) when the download is finished.
+// CM_Jump_To_App - Release the bootloader resources and start the application.
+//   Called from main() after the command loop has ended (COMMAND_NACK).
 //
-static void CMD_JumpToApp(void)
+void CM_Jump_To_App(void)
 {
     //
     // Acknowledge the command while the SCI is still alive, then wait until the
@@ -359,28 +359,37 @@ static void CMD_JumpToApp(void)
 //
 // CM_Handler - Dispatch one command received while the bootloader is active
 //
-void CM_Handler(uint16_t command)
+// The acknowledgement is a plain echo of the received command, exactly like
+// the CMS32 bootloader: the host sends 'B'/'D'/'N'/'M'/'F'/'E' and the MCU
+// answers with the same upper-case character before the payload is exchanged.
+//
+bool CM_Handler(uint16_t command)
 {
     switch(command)
     {
         case COMMAND_HANDSHAKE:
         {
-            HAL_SCI_PutChar('b');
+            //
+            // Handshake accepted: echo 'B' and stop the 20ms timeout, the
+            // bootloader now waits for commands without any time limit.
+            //
+            HAL_SCI_PutChar(COMMAND_HANDSHAKE);
+            HAL_TimeOut_Stop();
             break;
         }
         case COMMAND_READ_EEPROM:
         {
-            HAL_SCI_PutChar('f');
+            HAL_SCI_PutChar(COMMAND_READ_EEPROM);
             break;
         }
         case COMMAND_LOAD_EEPROM:
         {
-            HAL_SCI_PutChar('e');
+            HAL_SCI_PutChar(COMMAND_LOAD_EEPROM);
             break;
         }
         case COMMAND_READ_FLASH:
         {
-            HAL_SCI_PutChar('n');
+            HAL_SCI_PutChar(COMMAND_READ_FLASH);
             if(Write_Read_Address == 0xFFFFFFFFU)
             {
                 Read_Version_Info();
@@ -398,7 +407,7 @@ void CM_Handler(uint16_t command)
         }
         case COMMAND_SET_ADDRESS:
         {
-            HAL_SCI_PutChar('d');
+            HAL_SCI_PutChar(COMMAND_SET_ADDRESS);
             Set_Address();
             break;
         }
@@ -426,8 +435,13 @@ void CM_Handler(uint16_t command)
         }
         case COMMAND_NACK:
         {
-            CMD_JumpToApp();
-            break;
+            //
+            // Host finished the download, or the 20ms handshake timeout
+            // expired: tell main() to leave the command loop. The final
+            // acknowledgement and the jump to the application are done by
+            // CM_Jump_To_App().
+            //
+            return true;
         }
         default:
         {
@@ -435,6 +449,8 @@ void CM_Handler(uint16_t command)
             break;
         }
     }
+
+    return false;
 }
 
 //

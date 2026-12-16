@@ -18,8 +18,16 @@
 extern uint32_t Write_Read_Address;
 
 //
-// Dispatch a received command. Only called while the bootloader is active.
+// Dispatch a received command.
+//   Returns true when the bootloader has to exit, i.e. on COMMAND_NACK: either
+//   sent by the host after the download or produced by the 20ms handshake
+//   timeout (same flow as the CMS32 bootloader).
 //
-void CM_Handler(uint16_t command);
+bool CM_Handler(uint16_t command);
+
+//
+// Send the final acknowledgement and branch to the application.
+//
+void CM_Jump_To_App(void);
 
 #endif /* CM_HANDLER_H_ */

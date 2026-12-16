@@ -5,10 +5,12 @@
  *  Ported from the CMS32 bootloader architecture.
  *
  *  Bootloader for F28E12 using SCIB (GPIO18/GPIO19).
- *  - Host sends 'B' every 20ms for handshake
- *  - MCU echoes 'B' back as 'b' on successful handshake
- *  - While waiting for the handshake, a 20ms timeout restarts the timer on
- *    every other received byte
+ *  - The 20ms handshake timer is started once after initialisation and is
+ *    never restarted
+ *  - 'B' received inside that window: the MCU echoes 'B', stops the timer
+ *    and stays in command mode
+ *  - No 'B' inside that window: HAL_SCI_GetChar() returns COMMAND_NACK, the
+ *    loop exits and the application at 0x082000 is started
  */
 
 #include "main.h"
@@ -19,44 +21,33 @@
 #include "driverlib.h"
 
 //
-// Main - SCIB bootloader main loop
+// Main - SCIB bootloader main loop (same flow as the CMS32 bootloader)
 //
-// Protocol: the host sends an upper-case command, the MCU replies with a
-// lower-case acknowledgement, then the host sends the payload.
+// Protocol: the host sends an upper-case command, the MCU echoes the same
+// upper-case character as acknowledgement, then the host sends the payload.
 // Illegal commands are answered with COMMAND_ERROR ('?').
+// COMMAND_NACK (0x01) - sent by the host after the download, or produced by
+// the 20ms handshake timeout - ends the loop and starts the application.
 //
 uint32_t main(void)
 {
     uint8_t command;
-    bool bootloader_active = false;
+    uint8_t exit = 0U;
+
     HAL_Initialization();
     HAL_TimeOut_Start();
 
-    while(1)
+    while(exit == 0U)
     {
-        command = HAL_SCI_GetChar();
+        command = (uint8_t)HAL_SCI_GetChar();
 
-        if(bootloader_active == false)
+        if(CM_Handler(command) == true)
         {
-            if(command == COMMAND_HANDSHAKE)
-            {
-                HAL_SCI_PutChar('b');
-                HAL_TimeOut_Stop();
-                bootloader_active = true;
-            }
-            else
-            {
-                HAL_TimeOut_Start();
-            }
-            continue;
+            exit = 1U;
         }
-
-        //
-        // Bootloader is active: dispatch every command (including repeated
-        // handshakes) to the command handler.
-        //
-        CM_Handler(command);
     }
+
+    CM_Jump_To_App();
 
     return(0);
 }

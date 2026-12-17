@@ -63,4 +63,11 @@ bool Flash_Drv_Program_Page(uint32_t addr, const uint16_t *data, uint16_t count)
 //
 void Flash_Drv_Restore_Sector_Protection(void);
 
+//
+// Install the NMI handler that clears the flash uncorrectable ECC error flag.
+// Call before reading flash regions that may contain partially programmed
+// blocks (e.g. the APP's DataLog area).
+//
+void Flash_Drv_Enable_Ecc_Nmi_Recovery(void);
+
 #endif /* FLASH_DRIVER_H_ */

@@ -348,6 +348,35 @@ bool Flash_Drv_Is_Api_Initialized(void)
 }
 
 //
+// Flash_Drv_NMI_ISR - NMI handler that clears the flash uncorrectable ECC
+//   error flag. Reading the DataLog area can hit partially programmed blocks
+//   left behind by a power loss during the APP's datalog writes; without this
+//   handler the default NMI path would hang the bootloader.
+//   Same scheme as the APP's Fee_NMI_ISR. The handler stays registered after
+//   the jump to the application (it lives in the resident bootloader area)
+//   until the APP installs its own handler in FEE_Init.
+//
+__interrupt void Flash_Drv_NMI_ISR(void)
+{
+    if(SysCtl_isNMIFlagSet(SYSCTL_NMI_UNCERR))
+    {
+        SysCtl_clearNMIStatus((uint16_t)(SYSCTL_NMI_UNCERR | SYSCTL_NMI_NMIINT));
+    }
+}
+
+//
+// Flash_Drv_Enable_Ecc_Nmi_Recovery - Install the ECC NMI recovery handler.
+//   Must be called before reading flash regions that may contain partially
+//   programmed blocks (DataLog area).
+//
+void Flash_Drv_Enable_Ecc_Nmi_Recovery(void)
+{
+    Interrupt_register(INT_NMI, &Flash_Drv_NMI_ISR);
+    Interrupt_enable(INT_NMI);
+    SysCtl_enableNMIGlobalInterrupt();
+}
+
+//
 // The flash helper functions below must run from RAM while Flash is busy.
 // They are placed into .TI.ramfunc, which the linker loads from Flash and
 // which Hardware_Initialization() copies into RAMM0 at startup.

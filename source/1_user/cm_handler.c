@@ -357,6 +357,92 @@ void CM_Jump_To_App(void)
 }
 
 //
+// Datalog_Read_Slot_Header - Read the 24-bit LOG_CNTR snapshot of one slot
+//   Same criterion as the APP's Fee_Read_Slot_Header: the head block is valid
+//   when the magic word (head word2) is present and the LOG_CNTR snapshot is
+//   not 0xFFFFFF. Returns DATALOG_COUNT_ERASED for invalid/empty slots.
+//
+static uint32_t Datalog_Read_Slot_Header(uint16_t slot)
+{
+    uint32_t base;
+    uint32_t count;
+
+    base = DATALOG_BASE + ((uint32_t)slot * DATALOG_SLOT_WORDS * 2U);
+
+    /* word0 = LOG_CNTR bits 0~15, word1 = LOG_CNTR bits 16~23 */
+    count = (uint32_t)(*(volatile uint16_t *)base)
+          | ((uint32_t)(*(volatile uint16_t *)(base + 2U) & 0x00FFU) << 16);
+
+    /* word2 = magic word, written last by the APP as the commit marker */
+    if((*(volatile uint16_t *)(base + 4U) != DATALOG_MAGIC_HEAD) ||
+       (count == DATALOG_COUNT_ERASED))
+    {
+        count = DATALOG_COUNT_ERASED;
+    }
+
+    return count;
+}
+
+//
+// Datalog_Send_Last_Record - Send the latest committed datalog record
+//   Framing identical to the CMS32 READ_EEPROM command:
+//     size (2 bytes, high then low) + DATALOG_SIZE data bytes + ETX
+//   The record bytes are sent little-endian per 16-bit word (low byte first),
+//   matching the APP's Fee_Read_Slot_Data packing. When no slot is valid the
+//   payload is all 0xFF (erased look).
+//   The head blocks of interrupted (never committed) slots can be partially
+//   programmed, so the ECC NMI recovery handler must be installed first.
+//
+static void Datalog_Send_Last_Record(void)
+{
+    uint16_t slot;
+    uint16_t last_valid = DATALOG_SLOT_NONE;
+    uint16_t i;
+    uint16_t value;
+    const volatile uint16_t *src;
+
+    Flash_Drv_Enable_Ecc_Nmi_Recovery();
+
+    /* Sequential scan, last valid slot wins (append order is monotonic,
+       same semantics as the APP's FEE_Init). */
+    for(slot = 0U; slot < DATALOG_SLOT_COUNT; slot++)
+    {
+        if(Datalog_Read_Slot_Header(slot) != DATALOG_COUNT_ERASED)
+        {
+            last_valid = slot;
+        }
+    }
+
+    HAL_SCI_PutChar((uint8_t)(DATALOG_SIZE >> 8U));
+    HAL_SCI_PutChar((uint8_t)(DATALOG_SIZE & 0xFFU));
+
+    if(last_valid == DATALOG_SLOT_NONE)
+    {
+        /* Region empty: send the erased pattern */
+        for(i = 0U; i < DATALOG_SIZE; i++)
+        {
+            HAL_SCI_PutChar(0xFFU);
+        }
+    }
+    else
+    {
+        /* Data area starts after the 64-byte head block */
+        src = (const volatile uint16_t *)(DATALOG_BASE +
+              ((uint32_t)last_valid * DATALOG_SLOT_WORDS * 2U) +
+              DATALOG_HEAD_BYTES);
+
+        for(i = 0U; i < (DATALOG_SIZE / 2U); i++)
+        {
+            value = src[i];
+            HAL_SCI_PutChar((uint8_t)(value & 0xFFU));
+            HAL_SCI_PutChar((uint8_t)(value >> 8));
+        }
+    }
+
+    HAL_SCI_PutChar(ETX);
+}
+
+//
 // CM_Handler - Dispatch one command received while the bootloader is active
 //
 // The acknowledgement is a plain echo of the received command, exactly like
@@ -380,6 +466,7 @@ bool CM_Handler(uint16_t command)
         case COMMAND_READ_EEPROM:
         {
             HAL_SCI_PutChar(COMMAND_READ_EEPROM);
+            Datalog_Send_Last_Record();
             break;
         }
         case COMMAND_LOAD_EEPROM:

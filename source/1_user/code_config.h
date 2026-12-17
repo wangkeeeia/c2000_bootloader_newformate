@@ -53,6 +53,26 @@
 //
 #define APP_ENTRY_POINT             0x082000U
 
+//********************* DataLog area (APP-managed append-slot scheme) *********
+// Layout identical to the APP fee_api_handler (TMS320 branch):
+//   Region 0x08C000 - 0x08FFFF (Sector 48~55, 16KB), 28 append slots,
+//   576 bytes (288 words) per slot:
+//     word 0~31   : head block (word0~1 = 24-bit LOG_CNTR snapshot,
+//                   word2 = magic 0x5A5A, rest 0xFFFF)
+//     word 32~287 : data area (512B record packed little-endian, 256 words)
+//   A slot is committed (valid) when the magic word is present and the
+//   LOG_CNTR snapshot is not 0xFFFFFF. The APP always writes the head block
+//   last, so a slot without a valid head is an interrupted write and is
+//   ignored. The latest record is the LAST valid slot in append order.
+#define DATALOG_SIZE                512U
+#define DATALOG_BASE                0x08C000U   /* Sector 48~55 group base */
+#define DATALOG_SLOT_WORDS          288U        /* 576 bytes per slot */
+#define DATALOG_SLOT_COUNT          28U
+#define DATALOG_SLOT_NONE           0xFFFFU     /* no valid slot sentinel */
+#define DATALOG_HEAD_BYTES          64U         /* head block size in bytes */
+#define DATALOG_MAGIC_HEAD          0x5A5AU
+#define DATALOG_COUNT_ERASED        0xFFFFFFUL
+
 //********************* Protocol / timing parameters **************************
 
 #define MAX_PROGRAM_RETRY           3U

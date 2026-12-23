@@ -30,9 +30,10 @@
 // COMMAND_NACK (0x01) - sent by the host after the download, or produced by
 // the 20ms handshake timeout - ends the loop and starts the application.
 //
+    uint8_t command;
+
 uint32_t main(void)
 {
-    uint8_t command;
     uint8_t exit = 0U;
 
     HAL_Initialization();

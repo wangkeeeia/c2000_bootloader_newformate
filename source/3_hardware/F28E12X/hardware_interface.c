@@ -185,9 +185,9 @@ void Hardware_Initialization(void)
 
     //
     // PIE initialisation. Interrupt_initModule() clears every PIE register, so
-    // it has to run before any handler is registered: the single wire link
-    // releases GPIO28 from the UART transmit (EOT) interrupt, therefore the
-    // vector table must be in place before SCI_Init() registers its handler.
+    // it has to run before any handler is registered: the datalog read command
+    // installs the flash ECC NMI recovery handler, and the single wire
+    // reference scheme would register a UART transmit handler here as well.
     //
     Interrupt_initModule();
     Interrupt_initVectorTable();
@@ -195,9 +195,8 @@ void Hardware_Initialization(void)
     SCI_Init();
 
     //
-    // Global interrupts are required for the pin switch back in the UART
-    // transmit interrupt. Only the UART_A channel is enabled in the PIE at this
-    // point, so nothing else can fire.
+    // Global interrupts must be unmasked for the PIE-delivered handlers above.
+    // The SCI link itself is fully polled; nothing else is enabled in the PIE.
     //
     Interrupt_enableGlobal();
 }
@@ -238,9 +237,9 @@ void HW_Jump_To_App(void)
     }
 
     //
-    // Release the single wire link: UART_A / SCI_A back into reset, the UART
-    // interrupt removed and GPIO28 left as a plain input, so the application
-    // can configure the pin from scratch.
+    // Release the serial link: UART_A / SCI_A back into reset, the link pins
+    // (GPIO28 / GPIO224) left as plain inputs, so the application can
+    // configure them from scratch.
     //
     SCI_DeInit();
 

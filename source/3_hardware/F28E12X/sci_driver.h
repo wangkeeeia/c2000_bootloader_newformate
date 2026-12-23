@@ -1,13 +1,15 @@
 /*!
  * @file sci_driver.h
  *
- *  SCI (UART) driver for the F28E12 bootloader
- *  Single wire half duplex link on GPIO28:
- *    TX -> GPIO28 = UARTA_TX (UART_A)
- *    RX -> GPIO28 = SCIA_RX  (SCI_A)
- *  The pin is switched back to the receive direction in the UART transmit
- *  (EOT) interrupt. The previous two-wire SCIB version (GPIO18/GPIO19) is
- *  kept commented out in sci_driver.c for reference.
+ *  SCI/UART link driver for the F28E12 bootloader - two wire version
+ *  ACTIVE CONFIGURATION:
+ *    RX -> GPIO28  = SCIA_RX  (SCI_A module,  LSPCLK)
+ *    TX -> GPIO224 = UARTA_TX (UART_A module, SYSCLK)
+ *  Both directions are polled, no interrupt is involved.
+ *  Reference implementations kept commented out in sci_driver.c:
+ *    1. Single wire half duplex on GPIO28 (SCIA_RX + UARTA_TX multiplexed,
+ *       EOT interrupt switches the pin) - for later debugging
+ *    2. Original two wire SCIB link on GPIO18/GPIO19
  */
 
 #ifndef SCI_DRIVER_H_

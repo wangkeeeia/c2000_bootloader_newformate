@@ -78,7 +78,7 @@
 #define MAX_PROGRAM_RETRY           3U
 #define APP_START_FSM_TIMEOUT       1000000U
 
-#define TIMEOUT_MS                  20U
+#define TIMEOUT_MS                  200000U
 #define SYSCLK_FREQ                 160000000U
 #define TIMEOUT_PERIOD              ((SYSCLK_FREQ / 1000U) * TIMEOUT_MS)
 

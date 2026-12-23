@@ -346,9 +346,10 @@ static void Load_Flash_Page(void)
 void CM_Jump_To_App(void)
 {
     //
-    // Acknowledge the command while the SCI is still alive, then wait until the
-    // byte has really been shifted out: SCIA is reset inside HAL_Jump_To_App()
-    // and a byte still in the transmit buffer would be lost.
+    // Acknowledge the command while the serial port is still alive, then wait
+    // until the byte has really been shifted out: SCIA and UARTA are reset
+    // inside HAL_Jump_To_App() and a byte still in the transmit buffer would
+    // be lost.
     //
     HAL_SCI_PutChar(0x00);
     HAL_SCI_Wait_Tx_Idle();

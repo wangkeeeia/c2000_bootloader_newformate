@@ -16,7 +16,7 @@
 //********************* System operations *************************************
 
 //
-// Full hardware initialization (clock, flash wait states, SCI pins/SCIA,
+// Full hardware initialization (clock, flash wait states, serial pins/SCIA+UARTA,
 // timeout timer) followed by timeout timer setup.
 //
 void HAL_Initialization(void);
@@ -26,7 +26,7 @@ void HAL_Initialization(void);
 void HAL_TimeOut_Start(void);
 void HAL_TimeOut_Stop(void);
 
-//********************* UART (SCIA) operations ********************************
+//********************* UART (SCIA RX / UARTA TX) operations ******************
 
 //
 // Blocking polled receive with timeout.

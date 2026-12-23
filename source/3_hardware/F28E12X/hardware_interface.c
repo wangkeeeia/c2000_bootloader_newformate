@@ -137,7 +137,8 @@ static void Clock_Init(void)
 }
 
 //
-// Hardware_Initialization - Initialize clock, flash, interrupts and SCIA
+// Hardware_Initialization - Initialize clock, flash, interrupts and the
+// serial interface (SCIA receive on GPIO28 / UARTA transmit on GPIO224)
 //
 void Hardware_Initialization(void)
 {
@@ -222,11 +223,12 @@ void HW_Jump_To_App(void)
     }
 
     //
-    // Put SCIA back into its reset state so the application can configure it
-    // from scratch.
+    // Put SCIA and UARTA back into their reset state so the application can
+    // configure them from scratch.
     //
     EALLOW;
     SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIA);
+    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_UARTA);
     EDIS;
 
     //

@@ -1,8 +1,9 @@
 /*!
  * @file sci_driver.h
  *
- *  SCI (UART) driver for the F28E12 bootloader
- *  Uses SCIA on GPIO29 (TX) / GPIO28 (RX)
+ *  Serial driver for the F28E12 bootloader
+ *  Receive : SCIA on GPIO28 (SCIA_RX)
+ *  Transmit: UARTA on GPIO224 (UARTA_TX)
  */
 
 #ifndef SCI_DRIVER_H_

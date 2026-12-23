@@ -31,7 +31,7 @@ void HAL_TimeOut_Stop(void)
     TMR_Stop();
 }
 
-//********************* UART (SCIA) *******************************************
+//********************* UART (SCIA RX / UARTA TX) *****************************
 
 uint16_t HAL_SCI_GetChar(void)
 {

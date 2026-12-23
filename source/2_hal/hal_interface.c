@@ -31,7 +31,7 @@ void HAL_TimeOut_Stop(void)
     TMR_Stop();
 }
 
-//********************* UART (SCIB) *******************************************
+//********************* UART (single wire GPIO28) *****************************
 
 uint16_t HAL_SCI_GetChar(void)
 {

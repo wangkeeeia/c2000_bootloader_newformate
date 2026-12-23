@@ -2,7 +2,12 @@
  * @file sci_driver.h
  *
  *  SCI (UART) driver for the F28E12 bootloader
- *  Uses SCIB on GPIO18 (TX) / GPIO19 (RX)
+ *  Single wire half duplex link on GPIO28:
+ *    TX -> GPIO28 = UARTA_TX (UART_A)
+ *    RX -> GPIO28 = SCIA_RX  (SCI_A)
+ *  The pin is switched back to the receive direction in the UART transmit
+ *  (EOT) interrupt. The previous two-wire SCIB version (GPIO18/GPIO19) is
+ *  kept commented out in sci_driver.c for reference.
  */
 
 #ifndef SCI_DRIVER_H_
@@ -33,5 +38,11 @@ void SCI_Set_Baud(uint32_t baud);
 // Wait (bounded) until the transmitter has finished shifting out its byte.
 //
 void SCI_Wait_Tx_Idle(void);
+
+//
+// Release the link (modules back to reset, GPIO28 back to a plain input) before
+// control is handed over to the application.
+//
+void SCI_DeInit(void);
 
 #endif /* SCI_DRIVER_H_ */

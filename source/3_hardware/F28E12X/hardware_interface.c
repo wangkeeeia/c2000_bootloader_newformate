@@ -137,7 +137,7 @@ static void Clock_Init(void)
 }
 
 //
-// Hardware_Initialization - Initialize clock, flash, interrupts and SCIB
+// Hardware_Initialization - Initialize clock, flash, interrupts and the link
 //
 void Hardware_Initialization(void)
 {
@@ -183,7 +183,23 @@ void Hardware_Initialization(void)
     IER = 0x0000;
     IFR = 0x0000;
 
+    //
+    // PIE initialisation. Interrupt_initModule() clears every PIE register, so
+    // it has to run before any handler is registered: the single wire link
+    // releases GPIO28 from the UART transmit (EOT) interrupt, therefore the
+    // vector table must be in place before SCI_Init() registers its handler.
+    //
+    Interrupt_initModule();
+    Interrupt_initVectorTable();
+
     SCI_Init();
+
+    //
+    // Global interrupts are required for the pin switch back in the UART
+    // transmit interrupt. Only the UART_A channel is enabled in the PIE at this
+    // point, so nothing else can fire.
+    //
+    Interrupt_enableGlobal();
 }
 
 //
@@ -222,12 +238,11 @@ void HW_Jump_To_App(void)
     }
 
     //
-    // Put SCIB back into its reset state so the application can configure it
-    // from scratch.
+    // Release the single wire link: UART_A / SCI_A back into reset, the UART
+    // interrupt removed and GPIO28 left as a plain input, so the application
+    // can configure the pin from scratch.
     //
-    EALLOW;
-    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIB);
-    EDIS;
+    SCI_DeInit();
 
     //
     // Branch to the application. This is the same sequence the F28E12 boot ROM

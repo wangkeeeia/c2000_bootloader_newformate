@@ -4,7 +4,8 @@
  *  S2 bootloader main entry point for F28E12 (C2000)
  *  Ported from the CMS32 bootloader architecture.
  *
- *  Bootloader for F28E12 using SCIB (GPIO18/GPIO19).
+ *  Bootloader for F28E12 using a single wire half duplex link on GPIO28
+ *  (UARTA_TX for transmit, SCIA_RX for receive).
  *  - The 20ms handshake timer is started once after initialisation and is
  *    never restarted
  *  - 'B' received inside that window: the MCU echoes 'B', stops the timer
@@ -21,7 +22,7 @@
 #include "driverlib.h"
 
 //
-// Main - SCIB bootloader main loop (same flow as the CMS32 bootloader)
+// Main - bootloader main loop (same flow as the CMS32 bootloader)
 //
 // Protocol: the host sends an upper-case command, the MCU echoes the same
 // upper-case character as acknowledgement, then the host sends the payload.

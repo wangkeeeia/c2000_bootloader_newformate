@@ -137,7 +137,7 @@ static void Clock_Init(void)
 }
 
 //
-// Hardware_Initialization - Initialize clock, flash, interrupts and SCIB
+// Hardware_Initialization - Initialize clock, flash, interrupts and SCIA
 //
 void Hardware_Initialization(void)
 {
@@ -222,11 +222,11 @@ void HW_Jump_To_App(void)
     }
 
     //
-    // Put SCIB back into its reset state so the application can configure it
+    // Put SCIA back into its reset state so the application can configure it
     // from scratch.
     //
     EALLOW;
-    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIB);
+    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIA);
     EDIS;
 
     //

@@ -4,7 +4,7 @@
  *  S2 bootloader main entry point for F28E12 (C2000)
  *  Ported from the CMS32 bootloader architecture.
  *
- *  Bootloader for F28E12 using SCIB (GPIO18/GPIO19).
+ *  Bootloader for F28E12 using SCIA (GPIO28 RX / GPIO29 TX).
  *  - The 20ms handshake timer is started once after initialisation and is
  *    never restarted
  *  - 'B' received inside that window: the MCU echoes 'B', stops the timer
@@ -21,7 +21,7 @@
 #include "driverlib.h"
 
 //
-// Main - SCIB bootloader main loop (same flow as the CMS32 bootloader)
+// Main - SCIA bootloader main loop (same flow as the CMS32 bootloader)
 //
 // Protocol: the host sends an upper-case command, the MCU echoes the same
 // upper-case character as acknowledgement, then the host sends the payload.
@@ -29,13 +29,14 @@
 // COMMAND_NACK (0x01) - sent by the host after the download, or produced by
 // the 20ms handshake timeout - ends the loop and starts the application.
 //
+    uint8_t command;
+
 uint32_t main(void)
 {
-    uint8_t command;
     uint8_t exit = 0U;
 
     HAL_Initialization();
-    HAL_TimeOut_Start();
+    // HAL_TimeOut_Start();
 
     while(exit == 0U)
     {

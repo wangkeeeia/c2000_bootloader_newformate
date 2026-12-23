@@ -2,7 +2,7 @@
  * @file sci_driver.c
  *
  *  SCI (UART) driver for the F28E12 bootloader
- *  Uses SCIB on GPIO18 (TX) / GPIO19 (RX), 8-N-1, no FIFO
+ *  Uses SCIA on GPIO29 (TX) / GPIO28 (RX), 8-N-1, no FIFO
  */
 
 #include "sci_driver.h"
@@ -13,36 +13,44 @@
 #include "device.h"
 
 //
-// SCI_Init - Configure the SCIB pins, peripheral clock and module
+// SCI_Init - Configure the SCIA pins, peripheral clock and module
 //   Starts at the slow handshake baud rate (BAUD_SLOW).
 //
 void SCI_Init(void)
 {
-    GPIO_setPinConfig(GPIO_18_SCIB_TX);
-    GPIO_setDirectionMode(18, GPIO_DIR_MODE_OUT);
-    GPIO_setPadConfig(18, GPIO_PIN_TYPE_STD);
-    GPIO_setQualificationMode(18, GPIO_QUAL_ASYNC);
+    // GPIO_setAnalogMode(29, GPIO_ANALOG_DISABLED);
+    GPIO_setPinConfig(GPIO_29_SCIA_TX);
+    GPIO_setDirectionMode(29, GPIO_DIR_MODE_OUT);
+    GPIO_setPadConfig(29, GPIO_PIN_TYPE_STD);
+    GPIO_setQualificationMode(29, GPIO_QUAL_ASYNC);
 
-    GPIO_setPinConfig(GPIO_19_SCIB_RX);
-    GPIO_setDirectionMode(19, GPIO_DIR_MODE_IN);
-    GPIO_setPadConfig(19, GPIO_PIN_TYPE_STD);
-    GPIO_setQualificationMode(19, GPIO_QUAL_ASYNC);
+    //
+    // GPIO28 is an analog-capable pin (GPAAMSEL.GPIO28) and comes out of
+    // reset in analog mode, which disconnects the digital input buffer. It
+    // must be switched to digital mode before SCIA_RX can see anything.
+    //
+    GPIO_setAnalogMode(28, GPIO_ANALOG_DISABLED);
+
+    GPIO_setPinConfig(GPIO_28_SCIA_RX);
+    GPIO_setDirectionMode(28, GPIO_DIR_MODE_IN);
+    GPIO_setPadConfig(28, GPIO_PIN_TYPE_PULLUP);
+    GPIO_setQualificationMode(28, GPIO_QUAL_ASYNC);
 
     EALLOW;
-    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIB);
+    SysCtl_resetPeripheral(SYSCTL_PERIPH_RES_SCIA);
     HWREG(CPUSYS_BASE + SYSCTL_O_PERCLKCR + 2U) |= (1UL << 3U);
     EDIS;
     asm(" RPT #5 || NOP");
 
-    SCI_resetChannels(SCIB_BASE);
-    SCI_setConfig(SCIB_BASE, DEVICE_LSPCLK_FREQ, BAUD_SLOW,
+    SCI_resetChannels(SCIA_BASE);
+    SCI_setConfig(SCIA_BASE, DEVICE_LSPCLK_FREQ, BAUD_SLOW,
                   SCI_CONFIG_WLEN_8 | SCI_CONFIG_STOP_ONE | SCI_CONFIG_PAR_NONE);
-    SCI_enableModule(SCIB_BASE);
-    SCI_performSoftwareReset(SCIB_BASE);
+    SCI_enableModule(SCIA_BASE);
+    SCI_performSoftwareReset(SCIA_BASE);
 }
 
 //
-// SCI_Set_Baud - Reconfigure the SCIB baud rate
+// SCI_Set_Baud - Reconfigure the SCIA baud rate
 //   SCI_setConfig() calls SCI_disableModule() and then SCI_enableModule(); TI
 //   explicitly requires that "the user should ensure that all the data has been
 //   sent before disable the module during transmission", otherwise the byte
@@ -54,7 +62,7 @@ void SCI_Set_Baud(uint32_t baud)
 {
     SCI_Wait_Tx_Idle();
 
-    SCI_setConfig(SCIB_BASE, DEVICE_LSPCLK_FREQ, baud,
+    SCI_setConfig(SCIA_BASE, DEVICE_LSPCLK_FREQ, baud,
                   SCI_CONFIG_WLEN_8 | SCI_CONFIG_STOP_ONE | SCI_CONFIG_PAR_NONE);
 }
 
@@ -67,7 +75,7 @@ void SCI_Wait_Tx_Idle(void)
 
     for(wait = 0U; wait < BAUD_WAIT_TX_TIMEOUT; wait++)
     {
-        if(SCI_isTransmitterBusy(SCIB_BASE) == false)
+        if(SCI_isTransmitterBusy(SCIA_BASE) == false)
         {
             break;
         }
@@ -91,9 +99,9 @@ void SCI_Read(uint16_t *ch)
             return;
         }
 
-        if(SCI_isDataAvailableNonFIFO(SCIB_BASE))
+        if(SCI_isDataAvailableNonFIFO(SCIA_BASE))
         {
-            rxData = SCI_readCharBlockingNonFIFO(SCIB_BASE);
+            rxData = SCI_readCharBlockingNonFIFO(SCIA_BASE);
             *ch = (uint8_t)rxData;
             return;
         }
@@ -105,7 +113,7 @@ void SCI_Read(uint16_t *ch)
 //
 void SCI_Write(uint16_t ch)
 {
-    SCI_writeCharBlockingNonFIFO(SCIB_BASE, ch);
+    SCI_writeCharBlockingNonFIFO(SCIA_BASE, ch);
 }
 
 //

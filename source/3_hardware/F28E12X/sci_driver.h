@@ -2,7 +2,7 @@
  * @file sci_driver.h
  *
  *  SCI (UART) driver for the F28E12 bootloader
- *  Uses SCIB on GPIO18 (TX) / GPIO19 (RX)
+ *  Uses SCIA on GPIO29 (TX) / GPIO28 (RX)
  */
 
 #ifndef SCI_DRIVER_H_

@@ -13,7 +13,7 @@
 
 //
 // Full hardware bring-up: watchdog off, Flash wait states, 160MHz clock,
-// interrupts masked, SCIB pins and module (via SCI_Init).
+// interrupts masked, SCIA pins and module (via SCI_Init).
 // In the Flash build this must also copy the .TI.ramfunc section to RAM
 // before anything else.
 //

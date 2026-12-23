@@ -347,7 +347,7 @@ void CM_Jump_To_App(void)
 {
     //
     // Acknowledge the command while the SCI is still alive, then wait until the
-    // byte has really been shifted out: SCIB is reset inside HAL_Jump_To_App()
+    // byte has really been shifted out: SCIA is reset inside HAL_Jump_To_App()
     // and a byte still in the transmit buffer would be lost.
     //
     HAL_SCI_PutChar(0x00);

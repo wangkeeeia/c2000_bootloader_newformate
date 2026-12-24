@@ -1,9 +1,17 @@
 /*!
  * @file sci_driver.h
  *
- *  Serial driver for the F28E12 bootloader
- *  Receive : SCIA on GPIO28 (SCIA_RX)
- *  Transmit: UARTA on GPIO224 (UARTA_TX)
+ *  Serial driver for the F28E12 bootloader.
+ *
+ *  Pin scheme selection (SCI_TWO_WIRE):
+ *    1 (default, hardware verified): receive on SCIA/GPIO28, transmit on
+ *      UARTA/GPIO224. Full duplex wiring, pure polling, no interrupts.
+ *    0 (single wire, half duplex): GPIO28 carries both directions
+ *      (SCIA_RX for receive, UARTA_TX for transmit). Before every
+ *      transmission the pad is switched to UARTA_TX, and the UARTA
+ *      end-of-transmission interrupt hands the pad back to SCIA_RX.
+ *      Only this macro differs between the schemes; every other module
+ *      uses the same SCI_xxx API.
  */
 
 #ifndef SCI_DRIVER_H_
@@ -11,6 +19,10 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+
+#ifndef SCI_TWO_WIRE
+#define SCI_TWO_WIRE    0U
+#endif
 
 void SCI_Init(void);
 

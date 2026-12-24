@@ -184,6 +184,18 @@ void Hardware_Initialization(void)
     IER = 0x0000;
     IFR = 0x0000;
 
+    //
+    // Initialize the PIE and copy the default vector table. Both pin schemes
+    // need this: the single-wire scheme delivers the UARTA end-of-transmission
+    // interrupt through the PIE, and the datalog read command ('F') expects
+    // its ECC error NMI handler to be reachable through the vector table.
+    // No maskable interrupt is enabled here - the SCI driver enables only the
+    // sources it needs (none in the two-wire scheme, so the CPU stays with
+    // interrupts masked at the C level).
+    //
+    Interrupt_initModule();
+    Interrupt_initVectorTable();
+
     SCI_Init();
 }
 
